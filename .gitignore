@@ -1,0 +1,6 @@
+.env
+pg_data/
+target/
+dbt_packages/
+*.csv
+.DS_Store
