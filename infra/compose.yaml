@@ -8,6 +8,74 @@ services:
       - "5432:5432"
     volumes:
       - ./pg_data:/var/lib/postgresql/data
+    networks:
+     data-network:
+      
+
+  airbyte-db:
+    image: postgres:13-alpine
+    container_name: airbyte-internal-db
+    environment:
+      POSTGRES_USER: airbyte
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: airbyte
+    networks:
+      - data-network
+
+  airbyte-temporal:
+    image: temporalio/auto-setup:1.17.0
+    container_name: airbyte-temporal
+    environment:
+      - DB=postgresql
+      - DB_PORT=5432
+      - POSTGRES_USER=airbyte
+      - POSTGRES_PWD=password
+      - POSTGRES_SEEDS=airbyte-db
+    networks:
+      - data-network
+    depends_on:
+      - airbyte-db
+
+  airbyte-server:
+    image: airbyte/server:0.50.0
+    container_name: airbyte-server
+    env_file: .env
+    environment:
+      - DATABASE_USER=airbyte
+      - DATABASE_PASSWORD=password
+      - DATABASE_URL=jdbc:postgresql://airbyte-db:5432/airbyte
+      - TEMPORAL_HOST=airbyte-temporal:7233
+    networks:
+      - data-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    depends_on:
+      - airbyte-db
+      - airbyte-temporal
+
+  airbyte-worker:
+    image: airbyte/worker:0.50.0
+    container_name: airbyte-worker
+    env_file: .env
+    environment:
+      - DATABASE_USER=airbyte
+      - DATABASE_PASSWORD=password
+      - DATABASE_URL=jdbc:postgresql://airbyte-db:5432/airbyte
+      - TEMPORAL_HOST=airbyte-temporal:7233
+    networks:
+      - data-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    depends_on:
+      - airbyte-db
+      - airbyte-temporal
+networks:
+  data-network:
+    driver: bridge
 
 
 
