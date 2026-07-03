@@ -1,0 +1,32 @@
+# --- Projekat ---
+.env
+pg_data/
+target/
+dbt_packages/
+dbt_test__*
+logs/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+
+# --- Docker ---
+*.log
+*.tmp
+
+# --- IDEs & OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Miscellaneous ---
+*.csv
+*.parquet
+.python-version
